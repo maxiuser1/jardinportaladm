@@ -17,3 +17,4 @@ export * from './sala';
 export * from './roles';
 export * from './direccion';
 export * from './secuencia';
+export * from './plan-config';

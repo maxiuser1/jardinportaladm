@@ -162,6 +162,126 @@
               </div>
             </div>
 
+            <!-- Plan y Funcionalidades -->
+            <div class="section-title-container plan-header-row">
+              <h2 class="form-section-title">Plan, Límites y Módulos</h2>
+              <button mat-stroked-button type="button" class="reset-plan-btn" (click)="restaurarValoresPorDefectoPlan()">
+                <mat-icon>restart_alt</mat-icon>
+                Restaurar por defecto del plan
+              </button>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Plan Asignado</mat-label>
+              <mat-select [value]="planConfig().codigo" (selectionChange)="onPlanCodigoChange($event.value)">
+                @for (p of planesDisponibles; track p.codigo) {
+                  <mat-option [value]="p.codigo">{{ p.nombre }} — {{ p.resumen }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>Al cambiar el plan se cargan sus límites y módulos por defecto (puedes sobreescribirlos abajo).</mat-hint>
+            </mat-form-field>
+
+            <div class="plan-config-box full-width">
+              <div class="limits-grid">
+                <!-- Límite de Niños -->
+                <div class="limit-card">
+                  <div class="limit-header">
+                    <span class="limit-title">Límite de Niños</span>
+                    <mat-checkbox
+                      [checked]="planConfig().limiteNinos === null"
+                      (change)="onToggleSinLimiteNinos($event.checked)">
+                      Sin límite
+                    </mat-checkbox>
+                  </div>
+                  @if (planConfig().limiteNinos !== null) {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="limit-input">
+                      <mat-label>Máximo de niños</mat-label>
+                      <input
+                        matInput
+                        type="number"
+                        min="1"
+                        [value]="planConfig().limiteNinos"
+                        (input)="onLimiteNinosInput($event)" />
+                    </mat-form-field>
+                  } @else {
+                    <div class="unlimited-badge">
+                      <mat-icon>all_inclusive</mat-icon>
+                      <span>Capacidad ilimitada de niños</span>
+                    </div>
+                  }
+                </div>
+
+                <!-- Límite de Sucursales -->
+                <div class="limit-card">
+                  <div class="limit-header">
+                    <span class="limit-title">Límite de Sucursales</span>
+                    <mat-checkbox
+                      [checked]="planConfig().limiteSucursales === null"
+                      (change)="onToggleSinLimiteSucursales($event.checked)">
+                      Sin límite
+                    </mat-checkbox>
+                  </div>
+                  @if (planConfig().limiteSucursales !== null) {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="limit-input">
+                      <mat-label>Máximo de sucursales</mat-label>
+                      <input
+                        matInput
+                        type="number"
+                        min="1"
+                        [value]="planConfig().limiteSucursales"
+                        (input)="onLimiteSucursalesInput($event)" />
+                    </mat-form-field>
+                  } @else {
+                    <div class="unlimited-badge">
+                      <mat-icon>all_inclusive</mat-icon>
+                      <span>Capacidad ilimitada de sucursales</span>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Opción separada de Facturación Integrada -->
+              <div class="integrated-billing-box" [class.disabled-box]="!planConfig().modulos.emisionDte">
+                <div class="billing-info">
+                  <div class="billing-title-row">
+                    <mat-icon>bolt</mat-icon>
+                    <span>Facturación Integrada (Emisión DTE FULL)</span>
+                  </div>
+                  <p class="billing-desc">
+                    Si está activa, Emisión DTE permite completar todo el proceso con el facturador integrado.
+                    Si está desactivada (modo LITE o jardines con facturador propio), Emisión DTE mostrará únicamente la tabla y la opción de exportar a Excel.
+                  </p>
+                </div>
+                <mat-slide-toggle
+                  color="primary"
+                  [disabled]="!planConfig().modulos.emisionDte"
+                  [checked]="planConfig().facturacionIntegrada"
+                  (change)="onToggleFacturacionIntegrada($event.checked)">
+                  {{ planConfig().facturacionIntegrada ? 'Activa (FULL)' : 'Inactiva (Solo Tabla + Excel)' }}
+                </mat-slide-toggle>
+              </div>
+
+              <!-- Sobreescritura de Módulos -->
+              <div class="modules-override-section">
+                <span class="modules-subtitle">Módulos Habilitados para este Jardín</span>
+                <div class="modules-grid">
+                  @for (mod of modulosLista; track mod.key) {
+                    <div class="module-toggle-item" [class.active]="planConfig().modulos[mod.key]">
+                      <div class="module-label-group">
+                        <mat-icon>{{ mod.icon }}</mat-icon>
+                        <span>{{ mod.label }}</span>
+                      </div>
+                      <mat-slide-toggle
+                        color="primary"
+                        [checked]="planConfig().modulos[mod.key]"
+                        (change)="onToggleModulo(mod.key, $event.checked)">
+                      </mat-slide-toggle>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
           </div>
 
           <div class="form-actions">

@@ -3,6 +3,7 @@ import { db } from '../aplicacion/helpers/db';
 import { Contenedores } from '../aplicacion/helpers/contenedores';
 import { obtenerSession } from '../aplicacion/helpers/auth';
 import { Jardin } from '../model/jardin';
+import { resolverPlanJardin } from '../model/plan-config';
 import { JardinDetalleVm } from '../model/vm/adm/jardin-detalle-vm';
 
 export async function admJardinGet(
@@ -30,6 +31,8 @@ export async function admJardinGet(
             return { status: 404, jsonBody: { error: 'Jardín no encontrado' } };
         }
 
+        const planResuelto = resolverPlanJardin(jardin);
+
         const vm: JardinDetalleVm = {
             id: jardin.id,
             creado: jardin.creado || (jardin as any).creadoEn || new Date().toISOString(),
@@ -39,7 +42,8 @@ export async function admJardinGet(
             ruc: jardin.ruc,
             correoFacturacion: jardin.correoFacturacion,
             responsablePago: jardin.responsablePago,
-            planVigente: jardin.planVigente,
+            planVigente: planResuelto.codigo,
+            plan: planResuelto,
             fechaInicioPlan: jardin.fechaInicioPlan,
             fechaFinPlan: jardin.fechaFinPlan,
             estado: jardin.estado,

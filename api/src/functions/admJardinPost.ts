@@ -3,6 +3,7 @@ import { db } from '../aplicacion/helpers/db';
 import { Contenedores } from '../aplicacion/helpers/contenedores';
 import { obtenerSession } from '../aplicacion/helpers/auth';
 import { Jardin } from '../model/jardin';
+import { resolverPlanJardin } from '../model/plan-config';
 import { JardinPostVm } from '../model/vm/adm/jardin-post-vm';
 import { Usuario } from '../model/usuario';
 import { Secuencia } from '../model/secuencia';
@@ -71,6 +72,8 @@ export async function admJardinPost(
             actualizado: null,
         };
 
+        const planConfig = resolverPlanJardin({ plan: vm.plan, planVigente: vm.plan?.codigo || 'ESTANDAR' });
+
         const nuevoJardin: Jardin = {
             id: vm.id,
             creado: new Date().toISOString(),
@@ -81,10 +84,11 @@ export async function admJardinPost(
             ruc: vm.ruc,
             correoFacturacion: vm.correoFacturacion,
             responsablePago: vm.responsablePago,
-            planVigente: 'DEMO',
+            planVigente: planConfig.codigo,
+            plan: planConfig,
             fechaInicioPlan: new Date().toISOString(),
             fechaFinPlan: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-            estado: 'DEMO',
+            estado: 'ACTIVO',
             moneda: vm.moneda,
             codigoAutorizacionDescuento: vm.codigoAutorizacionDescuento ? vm.codigoAutorizacionDescuento.trim() : null,
             intermediarios: [],

@@ -1,3 +1,5 @@
+import { PlanConfig } from '../../plan-config';
+
 export type JardinPostVm = {
     id: string;
     nombreComercial: string;
@@ -13,6 +15,7 @@ export type JardinPostVm = {
         desde: string;
         hasta: string;
     };
+    plan?: PlanConfig;
     usuarioNombres: string;
     usuarioApellidos: string;
     usuarioCorreo: string;

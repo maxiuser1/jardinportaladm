@@ -1,4 +1,5 @@
 import { Jardin } from '../model/jardin';
+import { construirPlanPorDefecto } from '../model/plan-config';
 
 export const seedJardinInabif: Jardin = {
     id: "inabif",
@@ -10,7 +11,8 @@ export const seedJardinInabif: Jardin = {
     ruc: "20100000001",
     correoFacturacion: "administracion@inabif.gob",
     responsablePago: "Director General",
-    planVigente: "SAAS-KIDS-PREMIUM",
+    planVigente: "ESTANDAR",
+    plan: construirPlanPorDefecto("ESTANDAR"),
     fechaInicioPlan: "2026-01-01T00:00:00Z",
     fechaFinPlan: "2027-01-01T23:59:59Z",
     estado: "ACTIVO",
@@ -57,7 +59,8 @@ export const seedJardinSanJuan: Jardin = {
     ruc: "20200000002",
     correoFacturacion: "admin@sanjuan.com",
     responsablePago: "Directora San Juan",
-    planVigente: "SAAS-KIDS-BASIC",
+    planVigente: "BASICO",
+    plan: construirPlanPorDefecto("BASICO"),
     fechaInicioPlan: "2026-01-01T00:00:00Z",
     fechaFinPlan: "2027-01-01T23:59:59Z",
     estado: "ACTIVO",

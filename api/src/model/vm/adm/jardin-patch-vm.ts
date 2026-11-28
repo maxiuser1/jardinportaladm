@@ -1,3 +1,5 @@
+import { PlanConfig } from '../../plan-config';
+
 export type JardinPatchVm = {
     nombreComercial?: string;
     razonSocial?: string;
@@ -11,4 +13,5 @@ export type JardinPatchVm = {
         hasta: string;
     };
     codigoAutorizacionDescuento?: string | null;
+    plan?: PlanConfig;
 }

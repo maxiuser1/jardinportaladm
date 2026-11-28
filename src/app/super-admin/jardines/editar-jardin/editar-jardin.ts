@@ -12,12 +12,15 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 import { EDITAR_JARDIN_DEFAULT, EditarJardinForm } from './editar-jardin.types';
 import { editarJardinSchema } from './editar-jardin.schema';
 import { Errores } from '../../../../lib/components/errores/errores';
 import { environment } from '../../../../environments/environment';
 import { JardinDetalleVm } from '@model/vm/adm/jardin-detalle-vm';
+import { construirPlanPorDefecto, PlanCodigo, PlanConfig, PlanModulos, resolverPlanJardin } from '@model/plan-config';
 
 const NOMBRES_MESES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -37,6 +40,8 @@ const NOMBRES_MESES = [
     MatCardModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
+    MatSlideToggleModule,
+    MatCheckboxModule,
     FormRoot,
     FormField,
     Errores,
@@ -53,6 +58,82 @@ export class EditarJardin implements OnInit {
   model = signal<EditarJardinForm>(EDITAR_JARDIN_DEFAULT);
   cargando = signal(false);
   cargandoInicial = signal(true);
+
+  planConfig = signal<PlanConfig>(construirPlanPorDefecto('ESTANDAR'));
+
+  readonly planesDisponibles: { codigo: PlanCodigo; nombre: string; resumen: string }[] = [
+    { codigo: 'BASICO', nombre: 'BÁSICO', resumen: 'Hasta 50 niños y 1 sucursal. Módulos base sin Emisión DTE.' },
+    { codigo: 'LITE', nombre: 'LITE', resumen: 'Hasta 75 niños y 3 sucursales. Incluye Emisión DTE (sin facturación integrada) y Servicios Adicionales.' },
+    { codigo: 'ESTANDAR', nombre: 'ESTÁNDAR', resumen: 'Sin límite de niños ni sucursales. Incluye todos los módulos y Emisión DTE con facturación integrada.' },
+  ];
+
+  readonly modulosLista: { key: keyof PlanModulos; label: string; icon: string }[] = [
+    { key: 'sucursales', label: 'Sucursales', icon: 'storefront' },
+    { key: 'precios', label: 'Precios', icon: 'payments' },
+    { key: 'cotizaciones', label: 'Bandeja de cotizaciones', icon: 'search' },
+    { key: 'nuevaCotizacion', label: 'Nueva cotización', icon: 'add_circle_outline' },
+    { key: 'ninos', label: 'Niños', icon: 'child_care' },
+    { key: 'asistencia', label: 'Asistencia', icon: 'checklist' },
+    { key: 'emisionDte', label: 'Emisión DTE', icon: 'receipt_long' },
+    { key: 'serviciosAdicionales', label: 'Servicios adicionales', icon: 'room_service' },
+  ];
+
+  onPlanCodigoChange(codigo: PlanCodigo) {
+    this.planConfig.set(construirPlanPorDefecto(codigo));
+  }
+
+  restaurarValoresPorDefectoPlan() {
+    this.planConfig.set(construirPlanPorDefecto(this.planConfig().codigo));
+  }
+
+  onToggleSinLimiteNinos(sinLimite: boolean) {
+    const def = construirPlanPorDefecto(this.planConfig().codigo);
+    this.planConfig.update(p => ({
+      ...p,
+      limiteNinos: sinLimite ? null : (def.limiteNinos ?? 50),
+    }));
+  }
+
+  onLimiteNinosInput(event: Event) {
+    const val = parseInt((event.target as HTMLInputElement).value, 10);
+    this.planConfig.update(p => ({
+      ...p,
+      limiteNinos: isNaN(val) || val < 1 ? 1 : val,
+    }));
+  }
+
+  onToggleSinLimiteSucursales(sinLimite: boolean) {
+    const def = construirPlanPorDefecto(this.planConfig().codigo);
+    this.planConfig.update(p => ({
+      ...p,
+      limiteSucursales: sinLimite ? null : (def.limiteSucursales ?? 1),
+    }));
+  }
+
+  onLimiteSucursalesInput(event: Event) {
+    const val = parseInt((event.target as HTMLInputElement).value, 10);
+    this.planConfig.update(p => ({
+      ...p,
+      limiteSucursales: isNaN(val) || val < 1 ? 1 : val,
+    }));
+  }
+
+  onToggleFacturacionIntegrada(activa: boolean) {
+    this.planConfig.update(p => ({
+      ...p,
+      facturacionIntegrada: activa,
+    }));
+  }
+
+  onToggleModulo(key: keyof PlanModulos, activo: boolean) {
+    this.planConfig.update(p => ({
+      ...p,
+      modulos: {
+        ...p.modulos,
+        [key]: activo,
+      },
+    }));
+  }
 
   form = form(this.model, editarJardinSchema);
 
@@ -158,6 +239,8 @@ export class EditarJardin implements OnInit {
           periodoDesde,
           periodoHasta,
         });
+
+        this.planConfig.set(resolverPlanJardin({ plan: vm.plan, planVigente: vm.planVigente }));
       }
     } catch (err) {
       console.error('Error al cargar datos del jardín:', err);
@@ -189,6 +272,7 @@ export class EditarJardin implements OnInit {
           desde: raw.periodoDesde,
           hasta: raw.periodoHasta,
         },
+        plan: this.planConfig(),
       };
 
       await firstValueFrom(

@@ -3,10 +3,14 @@
     <button mat-icon-button routerLink="/jardines" aria-label="Volver">
       <mat-icon>arrow_back</mat-icon>
     </button>
-    <div>
+    <div class="header-text">
       <h1 class="page-title">Detalle del Jardín</h1>
       <p class="page-subtitle">Información detallada, configuración de estilos y convenios activos.</p>
     </div>
+    <button mat-flat-button color="primary" [routerLink]="['/jardines', jardinId, 'editar']">
+      <mat-icon>edit</mat-icon>
+      Editar Jardín / Plan
+    </button>
   </div>
 
   @if (jardinResource.isLoading()) {
@@ -68,7 +72,8 @@
             </div>
             <div class="info-item">
               <span class="info-label">Periodo Operativo</span>
-              <span class="info-value bold">{{ vm.periodo ? (vm.periodo.desde + ' al ' + vm.periodo.hasta) : '01-01 al 31-12' }}</span>
+              <span class="info-value bold">{{ vm.periodo ? (vm.periodo.desde + ' al ' + vm.periodo.hasta) : '01-01 al
+                31-12' }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Creado el</span>
@@ -86,27 +91,62 @@
 
       <mat-card appearance="outlined" class="plan-card">
         <mat-card-header>
-          <mat-card-title>Suscripción y Estado</mat-card-title>
+          <mat-card-title>Suscripción, Límites y Módulos del Plan</mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <div class="plan-grid">
             <div class="info-item">
               <span class="info-label">Plan Vigente</span>
-              <span class="plan-badge">{{ vm.planVigente }}</span>
+              <span class="plan-badge">{{ vm.plan.codigo || vm.planVigente }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">Estado</span>
               <span class="status-badge" [class]="vm.estado.toLowerCase()">{{ vm.estado }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">Inicio del Plan</span>
-              <span class="info-value">{{ vm.fechaInicioPlan | date: 'dd/MM/yyyy' }}</span>
+              <span class="info-label">Límite de Niños</span>
+              <span class="info-value bold">
+                {{ vm.plan.limiteNinos !== null ? (vm.plan.limiteNinos + ' niños') : 'Sin límite' }}
+              </span>
             </div>
             <div class="info-item">
-              <span class="info-label">Fin del Plan</span>
-              <span class="info-value">{{ vm.fechaFinPlan | date: 'dd/MM/yyyy' }}</span>
+              <span class="info-label">Límite de Sucursales</span>
+              <span class="info-value bold">
+                {{ vm.plan.limiteSucursales !== null ? (vm.plan.limiteSucursales + ' sucursales') : 'Sin límite' }}
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Facturación Integrada (DTE)</span>
+              <span class="info-value bold">
+                @if (vm.plan.facturacionIntegrada) {
+                Activa (Emisión DTE FULL)
+                } @else {
+                Inactiva (Modo LITE / Solo Tabla y Excel)
+                }
+              </span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Vigencia del Plan</span>
+              <span class="info-value">{{ vm.fechaInicioPlan | date: 'dd/MM/yyyy' }} al {{ vm.fechaFinPlan | date:
+                'dd/MM/yyyy' }}</span>
             </div>
           </div>
+
+          @if (vm.plan.modulos) {
+          <mat-divider class="plan-divider"></mat-divider>
+          <div class="modulos-detail-section">
+            <span class="info-label">Módulos Habilitados</span>
+            <div class="modulos-chips-grid">
+              @for (mod of modulosLista; track mod.key) {
+              <div class="modulo-chip" [class.enabled]="vm.plan.modulos[mod.key]"
+                [class.disabled]="!vm.plan.modulos[mod.key]">
+                <mat-icon>{{ vm.plan.modulos[mod.key] ? 'check_circle' : 'cancel' }}</mat-icon>
+                <span>{{ mod.label }}</span>
+              </div>
+              }
+            </div>
+          </div>
+          }
         </mat-card-content>
       </mat-card>
     </div>

@@ -3,6 +3,7 @@ import { db } from '../aplicacion/helpers/db';
 import { Contenedores } from '../aplicacion/helpers/contenedores';
 import { obtenerSession } from '../aplicacion/helpers/auth';
 import { Jardin } from '../model/jardin';
+import { resolverPlanJardin } from '../model/plan-config';
 import { JardinItemVm } from '../model/vm/adm/jardin-item-vm';
 
 export async function admJardinesFetch(
@@ -25,7 +26,7 @@ export async function admJardinesFetch(
             nombreComercial: jardin.nombreComercial,
             razonSocial: jardin.razonSocial,
             ruc: jardin.ruc,
-            planVigente: jardin.planVigente,
+            planVigente: resolverPlanJardin(jardin).codigo,
             estado: jardin.estado,
             creado: jardin.creado || (jardin as any).creadoEn || new Date().toISOString(),
         }));

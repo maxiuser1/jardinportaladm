@@ -1,4 +1,5 @@
 import { Intermediario } from '../../intermediario';
+import { PlanConfig } from '../../plan-config';
 
 export type JardinDetalleVm = {
     id: string;
@@ -10,6 +11,7 @@ export type JardinDetalleVm = {
     correoFacturacion: string;
     responsablePago: string;
     planVigente: string;
+    plan: PlanConfig;
     fechaInicioPlan: string;
     fechaFinPlan: string;
     estado: 'ACTIVO' | 'SUSPENDIDO' | 'DEMO';

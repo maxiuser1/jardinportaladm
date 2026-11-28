@@ -3,6 +3,7 @@ import { db } from '../aplicacion/helpers/db';
 import { Contenedores } from '../aplicacion/helpers/contenedores';
 import { obtenerSession } from '../aplicacion/helpers/auth';
 import { Jardin } from '../model/jardin';
+import { resolverPlanJardin } from '../model/plan-config';
 import { JardinPatchVm } from '../model/vm/adm/jardin-patch-vm';
 
 export async function admJardinPatch(
@@ -40,6 +41,11 @@ export async function admJardinPatch(
         if (vm.periodo !== undefined) existingJardin.periodo = vm.periodo;
         if (vm.codigoAutorizacionDescuento !== undefined) {
             existingJardin.codigoAutorizacionDescuento = vm.codigoAutorizacionDescuento ? vm.codigoAutorizacionDescuento.trim() : null;
+        }
+        if (vm.plan !== undefined) {
+            const planResuelto = resolverPlanJardin({ plan: vm.plan, planVigente: vm.plan.codigo });
+            existingJardin.plan = planResuelto;
+            existingJardin.planVigente = planResuelto.codigo;
         }
         existingJardin.actualizado = new Date().toISOString();
 

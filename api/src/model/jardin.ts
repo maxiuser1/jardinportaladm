@@ -1,4 +1,5 @@
 import { Intermediario } from './intermediario';
+import { PlanConfig } from './plan-config';
 
 export type Jardin = {
     id: string
@@ -11,6 +12,7 @@ export type Jardin = {
     correoFacturacion: string
     responsablePago: string
     planVigente: string
+    plan?: PlanConfig | null
     fechaInicioPlan: string
     fechaFinPlan: string
     estado: 'ACTIVO' | 'SUSPENDIDO' | 'DEMO'
