@@ -18,6 +18,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { EDITAR_JARDIN_DEFAULT, EditarJardinForm } from './editar-jardin.types';
 import { editarJardinSchema } from './editar-jardin.schema';
 import { Errores } from '../../../../lib/components/errores/errores';
+import { LogoUpload } from '../../shared/logo-upload/logo-upload';
 import { environment } from '../../../../environments/environment';
 import { JardinDetalleVm } from '@model/vm/adm/jardin-detalle-vm';
 import { construirPlanPorDefecto, PlanCodigo, PlanConfig, PlanModulos, resolverPlanJardin } from '@model/plan-config';
@@ -45,6 +46,7 @@ const NOMBRES_MESES = [
     FormRoot,
     FormField,
     Errores,
+    LogoUpload,
   ],
   templateUrl: './editar-jardin.html',
   styleUrl: './editar-jardin.scss',
@@ -58,6 +60,8 @@ export class EditarJardin implements OnInit {
   model = signal<EditarJardinForm>(EDITAR_JARDIN_DEFAULT);
   cargando = signal(false);
   cargandoInicial = signal(true);
+  guardandoLogo = signal(false);
+  logoGuardado = signal(false);
 
   planConfig = signal<PlanConfig>(construirPlanPorDefecto('ESTANDAR'));
 
@@ -198,6 +202,31 @@ export class EditarJardin implements OnInit {
     this.actualizarPeriodoHasta();
   }
 
+  async onLogoUrlChange(url: string) {
+    this.form.estilosRutaLogo().value.set(url);
+    this.logoGuardado.set(false);
+    this.guardandoLogo.set(true);
+    try {
+      await firstValueFrom(
+        this.http.patch(`${environment.api}adm/jardines/${this.jardinId}`, {
+          estilos: {
+            rutaLogo: url.trim(),
+          },
+        })
+      );
+      this.logoGuardado.set(true);
+    } catch (err) {
+      console.error('Error al guardar la URL del logo en el jardín:', err);
+    } finally {
+      this.guardandoLogo.set(false);
+    }
+  }
+
+  onColorChange(field: 'estilosPrimary' | 'estilosSecondary' | 'estilosAccent', event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.form[field]().value.set(input.value);
+  }
+
   async ngOnInit() {
     try {
       const response = await firstValueFrom(
@@ -238,6 +267,10 @@ export class EditarJardin implements OnInit {
           vigenciaCotizacion: vm.vigenciaCotizacion,
           periodoDesde,
           periodoHasta,
+          estilosRutaLogo: vm.estilos?.rutaLogo || '',
+          estilosPrimary: vm.estilos?.primary || '#4f46e5',
+          estilosSecondary: vm.estilos?.secondary || '#0f172a',
+          estilosAccent: vm.estilos?.accent || '#22c55e',
         });
 
         this.planConfig.set(resolverPlanJardin({ plan: vm.plan, planVigente: vm.planVigente }));
@@ -273,6 +306,12 @@ export class EditarJardin implements OnInit {
           hasta: raw.periodoHasta,
         },
         plan: this.planConfig(),
+        estilos: {
+          rutaLogo: raw.estilosRutaLogo.trim(),
+          primary: raw.estilosPrimary || '#4f46e5',
+          secondary: raw.estilosSecondary || '#0f172a',
+          accent: raw.estilosAccent || '#22c55e',
+        },
       };
 
       await firstValueFrom(

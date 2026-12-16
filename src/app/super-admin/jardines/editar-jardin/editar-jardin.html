@@ -70,6 +70,59 @@
               <mat-error errores [fieldState]="form.responsablePago()"></mat-error>
             </mat-form-field>
 
+            <!-- Marca y Estilos -->
+            <div class="section-title-container">
+              <h2 class="form-section-title">Marca y Personalización de Estilos</h2>
+            </div>
+
+            <app-logo-upload
+              class="full-width"
+              [tenantId]="jardinId"
+              [logoUrl]="form.estilosRutaLogo().value()"
+              (logoUrlChange)="onLogoUrlChange($event)"
+            />
+
+            @if (guardandoLogo()) {
+              <div class="logo-save-status saving full-width">
+                <mat-icon>sync</mat-icon>
+                <span>Guardando URL del logo en el jardín...</span>
+              </div>
+            } @else if (logoGuardado()) {
+              <div class="logo-save-status saved full-width">
+                <mat-icon>check_circle</mat-icon>
+                <span>URL del logo guardada en el jardín.</span>
+              </div>
+            }
+
+            <div class="colors-container full-width">
+              <div class="color-picker-item">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Color Primario</mat-label>
+                  <input matInput [formField]="form.estilosPrimary" placeholder="#4f46e5" />
+                  <input matPrefix type="color" class="color-picker-input" [value]="form.estilosPrimary().value()" (input)="onColorChange('estilosPrimary', $event)" />
+                  <mat-error errores [fieldState]="form.estilosPrimary()"></mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="color-picker-item">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Color Secundario</mat-label>
+                  <input matInput [formField]="form.estilosSecondary" placeholder="#0f172a" />
+                  <input matPrefix type="color" class="color-picker-input" [value]="form.estilosSecondary().value()" (input)="onColorChange('estilosSecondary', $event)" />
+                  <mat-error errores [fieldState]="form.estilosSecondary()"></mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="color-picker-item">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Color de Acento</mat-label>
+                  <input matInput [formField]="form.estilosAccent" placeholder="#22c55e" />
+                  <input matPrefix type="color" class="color-picker-input" [value]="form.estilosAccent().value()" (input)="onColorChange('estilosAccent', $event)" />
+                  <mat-error errores [fieldState]="form.estilosAccent()"></mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
             <!-- Configuración -->
             <div class="section-title-container">
               <h2 class="form-section-title">Configuración del Servicio</h2>

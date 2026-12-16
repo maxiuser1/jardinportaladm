@@ -47,6 +47,14 @@ export async function admJardinPatch(
             existingJardin.plan = planResuelto;
             existingJardin.planVigente = planResuelto.codigo;
         }
+        if (vm.estilos !== undefined) {
+            existingJardin.estilos = {
+                rutaLogo: vm.estilos.rutaLogo !== undefined ? vm.estilos.rutaLogo.trim() : (existingJardin.estilos?.rutaLogo ?? ''),
+                primary: vm.estilos.primary ?? existingJardin.estilos?.primary ?? '#4f46e5',
+                secondary: vm.estilos.secondary ?? existingJardin.estilos?.secondary ?? '#0f172a',
+                accent: vm.estilos.accent ?? existingJardin.estilos?.accent ?? '#22c55e',
+            };
+        }
         existingJardin.actualizado = new Date().toISOString();
 
         await container.item(id, id).replace(existingJardin);

@@ -76,13 +76,12 @@
             <h2 class="form-section-title">Marca y Personalización de Estilos</h2>
           </div>
 
-          <mat-form-field appearance="outline" class="full-width">
-            <mat-label>URL del Logo (Imagen)</mat-label>
-            <input matInput type="url" [formField]="form.estilosRutaLogo" placeholder="https://ejemplo.com/logo.png" />
-            <mat-icon matSuffix>image</mat-icon>
-            <mat-error errores [fieldState]="form.estilosRutaLogo()"></mat-error>
-            <mat-hint>Ingresa la URL pública de la imagen del logo del jardín.</mat-hint>
-          </mat-form-field>
+          <app-logo-upload
+            class="full-width"
+            [tenantId]="form.id().value()"
+            [logoUrl]="form.estilosRutaLogo().value()"
+            (logoUrlChange)="onLogoUrlChange($event)"
+          />
 
           <div class="colors-container full-width">
             <div class="color-picker-item">

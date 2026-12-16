@@ -13,4 +13,7 @@ export const editarJardinSchema = (sp: any) => {
   required(sp.vigenciaCotizacion, { message: 'La vigencia de cotización es requerida' });
   required(sp.periodoDesde, { message: 'El periodo de inicio es requerido' });
   required(sp.periodoHasta, { message: 'El periodo de fin es requerido' });
+  required(sp.estilosPrimary, { message: 'El color primario es requerido' });
+  required(sp.estilosSecondary, { message: 'El color secundario es requerido' });
+  required(sp.estilosAccent, { message: 'El color de acento es requerido' });
 };

@@ -17,6 +17,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { CREAR_JARDIN_DEFAULT, CrearJardinForm } from './crear-jardin.types';
 import { crearJardinSchema } from './crear-jardin.schema';
 import { Errores } from '../../../../lib/components/errores/errores';
+import { LogoUpload } from '../../shared/logo-upload/logo-upload';
 import { environment } from '../../../../environments/environment';
 import { construirPlanPorDefecto, PlanCodigo, PlanConfig, PlanModulos } from '@model/plan-config';
 
@@ -42,6 +43,7 @@ const NOMBRES_MESES = [
     FormRoot,
     FormField,
     Errores,
+    LogoUpload,
   ],
   templateUrl: './crear-jardin.html',
   styleUrl: './crear-jardin.scss',
@@ -223,6 +225,10 @@ export class CrearJardin {
       const defaultSucursal = nombre.trim() ? `Sucursal Principal ${nombre.trim()}` : '';
       this.form.nombreSucursal().value.set(defaultSucursal);
     }
+  }
+
+  onLogoUrlChange(url: string) {
+    this.form.estilosRutaLogo().value.set(url);
   }
 
   onColorChange(field: 'estilosPrimary' | 'estilosSecondary' | 'estilosAccent', event: Event) {

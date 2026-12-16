@@ -14,4 +14,10 @@ export type JardinPatchVm = {
     };
     codigoAutorizacionDescuento?: string | null;
     plan?: PlanConfig;
+    estilos?: {
+        rutaLogo?: string;
+        primary?: string;
+        secondary?: string;
+        accent?: string;
+    };
 }
